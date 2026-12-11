@@ -14,6 +14,7 @@ interface PlatterSurface2DProps {
   onSelectTrack?: (cylinder: number) => void;
   onSelectSector?: (sector: number) => void;
   compact?: boolean;
+  size?: 'compact' | 'default' | 'large';
 }
 
 const DISPLAY_TRACKS = 10; // Visual concentric rings mapped across cylinder range
@@ -30,6 +31,7 @@ export const PlatterSurface2D: React.FC<PlatterSurface2DProps> = ({
   onSelectTrack,
   onSelectSector,
   compact = false,
+  size,
 }) => {
   const [rotationDeg, setRotationDeg] = useState(0);
 
@@ -101,11 +103,19 @@ export const PlatterSurface2D: React.FC<PlatterSurface2DProps> = ({
     ].join(' ');
   }
 
+  const effectiveSize = size ?? (compact ? 'compact' : 'default');
+  const svgSizeClass =
+    effectiveSize === 'compact'
+      ? 'h-48 w-48'
+      : effectiveSize === 'large'
+        ? 'h-72 w-72 sm:h-80 sm:w-80'
+        : 'h-64 w-64 sm:h-72 sm:w-72';
+
   return (
     <div className="flex flex-col items-center">
       <svg
         viewBox="0 0 260 260"
-        className={compact ? 'h-48 w-48' : 'h-64 w-64 sm:h-72 sm:w-72'}
+        className={svgSizeClass}
         role="img"
         aria-label="Magnified platter surface showing concentric tracks and sectors"
       >
@@ -207,22 +217,34 @@ export const PlatterSurface2D: React.FC<PlatterSurface2DProps> = ({
         <line
           x1={cx + innerR}
           y1={cy}
-          x2={cx + outerR + 8}
+          x2={cx + outerR + 12}
           y2={cy}
           stroke="#38bdf8"
-          strokeWidth={1.2}
+          strokeWidth={1.3}
           strokeDasharray="3 3"
-          opacity={0.5}
+          opacity={0.55}
+        />
+        {/* Actuator Arm Bridge */}
+        <line
+          x1={cx + targetRadius}
+          y1={cy}
+          x2={cx + outerR + 10}
+          y2={cy}
+          stroke="#94a3b8"
+          strokeWidth={3.2}
+          strokeLinecap="round"
+          className="transition-all duration-300"
         />
         <rect
-          x={cx + targetRadius - 5}
-          y={cy - 4}
-          width={10}
-          height={8}
+          x={cx + targetRadius - 6}
+          y={cy - 5}
+          width={12}
+          height={10}
           rx={2}
           fill={slowMotionPhase === 'data_transfer' ? '#34d399' : '#22d3ee'}
           stroke="#060b14"
-          strokeWidth={1}
+          strokeWidth={1.2}
+          className="transition-all duration-300"
         />
       </svg>
 

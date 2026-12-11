@@ -19,6 +19,7 @@ export const AlgorithmLabView: React.FC = () => {
     stepIndex,
     currentStep,
     completedRequestIds,
+    activeRequest,
     activeHardware,
     slowMotionPhase,
     jumpToStep,
@@ -68,9 +69,98 @@ export const AlgorithmLabView: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Lab Workspace: Graph (with integrated cylinder ruler) + Controls */}
+      {/* Main Lab Workspace: Synchronized Track View + Graph (left) & Controls (right) */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className="space-y-4 xl:col-span-8">
+          {/* Big Synchronized Track View + Live Platter Readout */}
+          <div className="rounded-xl border border-slate-800/90 bg-[#0b1220] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-cyan-400" />
+                <h2 className="text-sm font-semibold text-slate-100">
+                  Synchronized Track View
+                </h2>
+              </div>
+              <span className="font-mono text-xs text-cyan-300">
+                Cyl {currentStep.toCylinder} · P{(activeHardware?.platter ?? 0) + 1} · S
+                {activeHardware?.surface ?? 0} · Sec {activeHardware?.sector ?? 0}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+              <div className="flex justify-center md:col-span-7">
+                <PlatterSurface2D
+                  size="large"
+                  minCylinder={config.minCylinder}
+                  maxCylinder={config.maxCylinder}
+                  currentCylinder={currentStep.toCylinder}
+                  activeSurface={activeHardware?.surface ?? 0}
+                  activeSector={activeHardware?.sector ?? 0}
+                  slowMotionPhase={slowMotionPhase}
+                />
+              </div>
+
+              <div className="space-y-2.5 text-xs md:col-span-5">
+                <div className="rounded-lg border border-slate-800 bg-[#070d19] p-3 space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Active Cylinder</span>
+                    <span className="font-mono font-semibold text-cyan-300">
+                      {currentStep.toCylinder}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Platter & Surface</span>
+                    <span className="font-mono text-slate-200">
+                      P{(activeHardware?.platter ?? 0) + 1} · S{activeHardware?.surface ?? 0}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Target Sector</span>
+                    <span className="font-mono text-amber-300">
+                      Sector {activeHardware?.sector ?? 0} / 15
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Step Distance</span>
+                    <span className="font-mono text-slate-200">
+                      {currentStep.distance} tracks
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Total Movement</span>
+                    <span className="font-mono text-emerald-300">
+                      {currentStep.cumulativeMovement} tracks
+                    </span>
+                  </div>
+                </div>
+
+                {activeRequest && (
+                  <div className="rounded-lg border border-cyan-500/25 bg-cyan-500/5 p-3">
+                    <div className="flex items-center justify-between font-mono text-[11px]">
+                      <span
+                        className={
+                          activeRequest.operation === 'WRITE'
+                            ? 'font-semibold text-amber-300'
+                            : 'font-semibold text-emerald-300'
+                        }
+                      >
+                        {activeRequest.operation}
+                      </span>
+                      <span className="text-cyan-200">
+                        {activeRequest.keyName ?? activeRequest.label}
+                      </span>
+                    </div>
+                    {activeRequest.payload && (
+                      <div className="mt-1 truncate font-mono text-[11px] text-slate-300">
+                        {activeRequest.payload}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
           {/* Interactive Track Movement Graph + Integrated Cylinder Ruler */}
           <div className="rounded-xl border border-slate-800/90 bg-[#0b1220] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -216,31 +306,6 @@ export const AlgorithmLabView: React.FC = () => {
         {/* Right Controls (without duplicate algorithm dropdown) */}
         <div className="space-y-4 xl:col-span-4">
           <SimulationControls showAlgorithmPicker={false} />
-
-          {isAdvanced && (
-            <div className="rounded-xl border border-slate-800/90 bg-[#0b1220] p-4">
-              <div className="flex items-center justify-between pb-2">
-                <div className="flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-cyan-400" />
-                  <h2 className="text-sm font-semibold text-slate-100">
-                    Synchronized Track View
-                  </h2>
-                </div>
-                <span className="font-mono text-[11px] text-cyan-300">
-                  Cyl {currentStep.toCylinder}
-                </span>
-              </div>
-              <PlatterSurface2D
-                compact
-                minCylinder={config.minCylinder}
-                maxCylinder={config.maxCylinder}
-                currentCylinder={currentStep.toCylinder}
-                activeSurface={activeHardware?.surface ?? 0}
-                activeSector={activeHardware?.sector ?? 0}
-                slowMotionPhase={slowMotionPhase}
-              />
-            </div>
-          )}
         </div>
       </div>
     </div>
