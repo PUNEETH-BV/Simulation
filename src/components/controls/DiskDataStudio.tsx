@@ -11,11 +11,13 @@ import {
 import { ALL_ALGORITHMS } from '../../engine/scheduler';
 import { useSimulation } from '../../state/SimulationContext';
 import { AlgorithmId } from '../../types/disk';
+import { Collapsible } from '../ui/Collapsible';
 
 type StudioTab = 'write' | 'stored' | 'output';
 
 export const DiskDataStudio: React.FC = () => {
   const {
+    detailLevel,
     config,
     diskStorage,
     extractedRecords,
@@ -61,33 +63,32 @@ export const DiskDataStudio: React.FC = () => {
   };
 
   return (
-    <div className="rounded-xl border border-slate-800/90 bg-[#0b1220] p-4 space-y-3">
-      {/* Header + Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-        <div className="flex items-center gap-2">
-          <Database className="h-4 w-4 text-cyan-400" />
-          <div>
-            <h2 className="text-sm font-semibold tracking-tight text-slate-100">
-              Disk Data Storage & Extraction Studio
-            </h2>
-            <p className="text-[11px] text-slate-400">
-              Write custom data to disk cylinders, extract via any algorithm, and compare efficiency
-            </p>
-          </div>
-        </div>
+    <Collapsible
+      title="Write & store your own data"
+      subtitle={`${diskStorage.length} stored blocks · ${extractedRecords.length} transferred · Best: ${bestAlgorithmResult?.algorithm ?? '—'}`}
+      icon={<Database className="h-4 w-4" />}
+      defaultOpen={detailLevel === 'advanced'}
+      syncKey={detailLevel}
+    >
+      <div className="space-y-3">
+        {/* Tabs */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+          <p className="text-xs text-slate-400">
+            Store custom data on disk cylinders, extract via any algorithm, and compare seek efficiency.
+          </p>
 
-        <div className="inline-flex rounded-lg border border-slate-800 bg-[#070d19] p-0.5">
-          <button
-            type="button"
-            onClick={() => setTab('write')}
-            className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-              tab === 'write'
-                ? 'bg-blue-600/80 text-white'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            1. Write Data
-          </button>
+          <div className="inline-flex rounded-lg border border-slate-800 bg-[#070d19] p-0.5">
+            <button
+              type="button"
+              onClick={() => setTab('write')}
+              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                tab === 'write'
+                  ? 'bg-blue-600/80 text-white'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              1. Write Data
+            </button>
           <button
             type="button"
             onClick={() => setTab('stored')}
@@ -443,6 +444,7 @@ export const DiskDataStudio: React.FC = () => {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </Collapsible>
   );
 };

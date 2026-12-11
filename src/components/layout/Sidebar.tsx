@@ -1,11 +1,9 @@
 import React from 'react';
 import {
-  Activity,
   BarChart3,
   Cpu,
   HardDrive,
   LayoutDashboard,
-  Microscope,
 } from 'lucide-react';
 import { useSimulation } from '../../state/SimulationContext';
 import { NavSection } from '../../types/disk';
@@ -21,36 +19,36 @@ const NAV_ITEMS: NavItem[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    sublabel: 'Overview & telemetry',
+    sublabel: 'Watch head movement',
     icon: LayoutDashboard,
   },
   {
     id: 'hardware',
     label: 'Hardware Explorer',
-    sublabel: '3D drive & platter geometry',
+    sublabel: '3D drive anatomy',
     icon: HardDrive,
   },
   {
     id: 'algorithms',
     label: 'Algorithm Lab',
-    sublabel: 'Seek scheduling & trace',
+    sublabel: 'Seek trace & steps',
     icon: Cpu,
   },
   {
     id: 'performance',
-    label: 'Performance Analysis',
-    sublabel: 'Comparative benchmarks',
+    label: 'Performance',
+    sublabel: 'Compare all 6',
     icon: BarChart3,
   },
 ];
 
 export const Sidebar: React.FC = () => {
-  const { activeSection, setActiveSection, config, updateConfig } = useSimulation();
+  const { activeSection, setActiveSection } = useSimulation();
 
   return (
     <>
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-slate-800/80 bg-[#070d19]">
+      <aside className="hidden lg:flex lg:w-60 lg:shrink-0 lg:flex-col border-r border-slate-800/80 bg-[#070d19]">
         {/* Brand Header */}
         <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-800/70">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
@@ -72,7 +70,7 @@ export const Sidebar: React.FC = () => {
         {/* Navigation Links */}
         <nav className="flex-1 space-y-1.5 px-3 py-4" aria-label="Main navigation">
           <p className="px-3 pb-1 font-mono text-[10px] uppercase tracking-widest text-slate-500">
-            Modules
+            Views
           </p>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -101,52 +99,6 @@ export const Sidebar: React.FC = () => {
             );
           })}
         </nav>
-
-        {/* Educational Slow-Motion Quick Switch */}
-        <div className="border-t border-slate-800/70 p-4 space-y-3">
-          <div className="rounded-lg border border-slate-800 bg-[#0b1324] p-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Microscope className="h-4 w-4 text-cyan-400" />
-                <span className="text-xs font-medium text-slate-200">
-                  Slow-Mo Lab
-                </span>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={config.slowMotionEnabled}
-                onClick={() =>
-                  updateConfig({ slowMotionEnabled: !config.slowMotionEnabled })
-                }
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${
-                  config.slowMotionEnabled
-                    ? 'border-cyan-400/50 bg-cyan-500/30'
-                    : 'border-slate-700 bg-slate-800'
-                }`}
-              >
-                <span
-                  className={`inline-block h-3.5 w-3.5 transform rounded-full transition-transform ${
-                    config.slowMotionEnabled
-                      ? 'translate-x-4 bg-cyan-300'
-                      : 'translate-x-0.5 bg-slate-400'
-                  }`}
-                />
-              </button>
-            </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
-              Pauses at each target cylinder to illustrate surface selection, track lock, and sector arrival.
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between px-1 text-[11px] text-slate-500">
-            <span className="flex items-center gap-1.5">
-              <Activity className="h-3.5 w-3.5 text-emerald-400" />
-              3 Platters · 6 Heads
-            </span>
-            <span className="font-mono">7200 RPM</span>
-          </div>
-        </div>
       </aside>
 
       {/* Mobile Bottom Navigation */}

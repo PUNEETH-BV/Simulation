@@ -5,19 +5,24 @@ import {
   BarChart3,
   CheckCircle2,
   ExternalLink,
+  FileText,
   Lightbulb,
 } from 'lucide-react';
 import { ALGORITHM_METADATA } from '../../data/educationalContent';
 import { useSimulation } from '../../state/SimulationContext';
 import { AlgorithmId } from '../../types/disk';
+import { Collapsible } from '../ui/Collapsible';
 
 export const PerformanceAnalysisView: React.FC = () => {
   const {
+    detailLevel,
     config,
     comparisonResults,
     updateConfig,
     setActiveSection,
   } = useSimulation();
+
+  const isAdvanced = detailLevel === 'advanced';
 
   const sortedByMovement = useMemo(
     () =>
@@ -98,47 +103,39 @@ export const PerformanceAnalysisView: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Identical Input Baseline Banner */}
+      {/* Compact Shared Input Baseline Banner */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-[#0b1220] px-4 py-3">
-        <div>
-          <div className="text-xs font-semibold text-slate-200">
-            Shared Benchmark Input (Identical Across All 6 Algorithms)
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-400">
-            <span>
-              Head: <strong className="text-cyan-300">{config.initialHead}</strong>
-            </span>
-            <span>
-              Range:{' '}
-              <strong className="text-slate-200">
-                {config.minCylinder}–{config.maxCylinder}
-              </strong>
-            </span>
-            <span>
-              Direction:{' '}
-              <strong className="text-slate-200">
-                {config.initialDirection === 'up' ? 'Ascending' : 'Descending'}
-              </strong>
-            </span>
-            <span>
-              Queue:{' '}
-              <strong className="text-slate-200">
-                [{config.requests.map((r) => r.cylinder).join(', ')}]
-              </strong>
-            </span>
-          </div>
+        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-400">
+          <span className="font-sans text-xs font-semibold text-slate-200">
+            Shared Input:
+          </span>
+          <span>
+            Head <strong className="text-cyan-300">{config.initialHead}</strong>
+          </span>
+          <span>
+            Range{' '}
+            <strong className="text-slate-200">
+              {config.minCylinder}–{config.maxCylinder}
+            </strong>
+          </span>
+          <span>
+            Queue{' '}
+            <strong className="text-slate-200">
+              [{config.requests.map((r) => r.cylinder).join(', ')}]
+            </strong>
+          </span>
         </div>
         <button
           type="button"
           onClick={() => setActiveSection('algorithms')}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-1.5 text-xs font-medium text-cyan-200 transition-colors hover:bg-cyan-500/20"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-200 transition-colors hover:bg-cyan-500/20"
         >
-          Edit Input in Lab
+          Edit in Lab
           <ExternalLink className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      {/* Top Benchmark Summary Cards */}
+      {/* 4 Summary Cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-emerald-500/25 bg-[#0b1220] p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
@@ -181,7 +178,7 @@ export const PerformanceAnalysisView: React.FC = () => {
 
         <div className="rounded-xl border border-slate-800/90 bg-[#0b1220] p-4">
           <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Best Avg Seek Distance</span>
+            <span>Best Avg Seek</span>
             <CheckCircle2 className="h-4 w-4 text-blue-400" />
           </div>
           <div className="mt-1.5 font-mono text-2xl font-semibold text-slate-100">
@@ -193,211 +190,219 @@ export const PerformanceAnalysisView: React.FC = () => {
         </div>
       </div>
 
-      {/* Comparative Bar Charts */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Total Head Movement Chart */}
-        <div className="rounded-xl border border-slate-800/90 bg-[#0b1220] p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-100">
-              Total Head Movement (Lower is Better)
-            </h2>
-            <span className="font-mono text-[11px] text-slate-400">
-              Cylinders traversed
-            </span>
-          </div>
-
-          <div className="space-y-3 pt-1">
-            {comparisonResults.map((res) => {
-              const pct = (res.totalHeadMovement / maxMovement) * 100;
-              const isBest = res.algorithm === best?.algorithm;
-              const isSelected = res.algorithm === config.algorithm;
-              return (
-                <div key={res.algorithm} className="space-y-1">
-                  <div className="flex items-center justify-between font-mono text-xs">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`font-semibold ${
-                          isSelected ? 'text-cyan-300' : 'text-slate-200'
-                        }`}
-                      >
-                        {res.algorithm}
-                      </span>
-                      {isBest && (
-                        <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
-                          BEST
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-slate-300">
-                      {res.totalHeadMovement} tracks
-                    </span>
-                  </div>
-                  <div className="h-3 w-full overflow-hidden rounded-full bg-[#070d19] border border-slate-800">
-                    <div
-                      style={{ width: `${Math.max(4, pct)}%` }}
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        isBest
-                          ? 'bg-emerald-400/80'
-                          : isSelected
-                            ? 'bg-cyan-400/80'
-                            : 'bg-blue-500/70'
-                      }`}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Average Seek Distance Chart */}
-        <div className="rounded-xl border border-slate-800/90 bg-[#0b1220] p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-100">
-              Average Seek Distance per Request
-            </h2>
-            <span className="font-mono text-[11px] text-slate-400">
-              Mean cylinder delta
-            </span>
-          </div>
-
-          <div className="space-y-3 pt-1">
-            {comparisonResults.map((res) => {
-              const pct = (res.averageSeekDistance / maxAvgSeek) * 100;
-              const isBest = res.algorithm === best?.algorithm;
-              return (
-                <div key={res.algorithm} className="space-y-1">
-                  <div className="flex items-center justify-between font-mono text-xs">
-                    <span className="font-semibold text-slate-200">
-                      {res.algorithm}
-                    </span>
-                    <span className="text-slate-300">
-                      {res.averageSeekDistance} tracks/req
-                    </span>
-                  </div>
-                  <div className="h-3 w-full overflow-hidden rounded-full bg-[#070d19] border border-slate-800">
-                    <div
-                      style={{ width: `${Math.max(4, pct)}%` }}
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        isBest ? 'bg-cyan-400/85' : 'bg-sky-500/65'
-                      }`}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Completion Sequence & Metrics Table */}
+      {/* 1 Primary Chart: Total Head Movement */}
       <div className="rounded-xl border border-slate-800/90 bg-[#0b1220] p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-slate-100">
-            Request Completion Sequences & Detailed Metrics
+            Total Head Movement (Lower is Better)
           </h2>
-          <span className="text-xs text-slate-400">
-            Click any algorithm to inspect its seek trace in the Lab
+          <span className="font-mono text-[11px] text-slate-400">
+            Cylinders traversed
           </span>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-slate-800">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#070d19] font-mono text-[11px] text-slate-400">
-              <tr>
-                <th className="px-3 py-2.5">Algorithm</th>
-                <th className="px-3 py-2.5">Total Movement</th>
-                <th className="px-3 py-2.5">Avg Seek</th>
-                <th className="px-3 py-2.5">Max Jump</th>
-                <th className="px-3 py-2.5">Starvation</th>
-                <th className="px-3 py-2.5">Completion Sequence</th>
-                <th className="px-3 py-2.5 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/70">
+        <div className="space-y-3 pt-1">
+          {comparisonResults.map((res) => {
+            const pct = (res.totalHeadMovement / maxMovement) * 100;
+            const isBest = res.algorithm === best?.algorithm;
+            const isSelected = res.algorithm === config.algorithm;
+            return (
+              <div key={res.algorithm} className="space-y-1">
+                <div className="flex items-center justify-between font-mono text-xs">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`font-semibold ${
+                        isSelected ? 'text-cyan-300' : 'text-slate-200'
+                      }`}
+                    >
+                      {res.algorithm}
+                    </span>
+                    {isBest && (
+                      <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                        BEST
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-slate-300">
+                    {res.totalHeadMovement} tracks
+                  </span>
+                </div>
+                <div className="h-3 w-full overflow-hidden rounded-full bg-[#070d19] border border-slate-800">
+                  <div
+                    style={{ width: `${Math.max(4, pct)}%` }}
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      isBest
+                        ? 'bg-emerald-400/80'
+                        : isSelected
+                          ? 'bg-cyan-400/80'
+                          : 'bg-blue-500/70'
+                    }`}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Behind "Details": Average Seek Chart, Completion Sequence Table & Observations */}
+      <Collapsible
+        title="Details"
+        subtitle="Average seek chart, completion sequences table & performance observations"
+        icon={<FileText className="h-4 w-4" />}
+        defaultOpen={isAdvanced}
+        syncKey={detailLevel}
+      >
+        <div className="space-y-6">
+          {/* Average Seek Distance Chart */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-slate-100">
+                Average Seek Distance per Request
+              </h3>
+              <span className="font-mono text-[11px] text-slate-400">
+                Mean cylinder delta
+              </span>
+            </div>
+
+            <div className="space-y-3">
               {comparisonResults.map((res) => {
-                const meta = ALGORITHM_METADATA[res.algorithm];
+                const pct = (res.averageSeekDistance / maxAvgSeek) * 100;
                 const isBest = res.algorithm === best?.algorithm;
                 return (
-                  <tr
-                    key={res.algorithm}
-                    className="hover:bg-slate-900/50 transition-colors"
-                  >
-                    <td className="px-3 py-2.5 font-mono font-semibold text-slate-100">
-                      <span className="inline-flex items-center gap-1.5">
+                  <div key={res.algorithm} className="space-y-1">
+                    <div className="flex items-center justify-between font-mono text-xs">
+                      <span className="font-semibold text-slate-200">
                         {res.algorithm}
-                        {isBest && (
-                          <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                        )}
                       </span>
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-cyan-300">
-                      {res.totalHeadMovement}
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-slate-200">
-                      {res.averageSeekDistance}
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-slate-300">
-                      {res.maxSingleSeek}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <span
-                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
-                          meta.starvationRisk === 'Possible'
-                            ? 'bg-amber-500/15 text-amber-300'
-                            : 'bg-emerald-500/15 text-emerald-300'
+                      <span className="text-slate-300">
+                        {res.averageSeekDistance} tracks/req
+                      </span>
+                    </div>
+                    <div className="h-3 w-full overflow-hidden rounded-full bg-[#070d19] border border-slate-800">
+                      <div
+                        style={{ width: `${Math.max(4, pct)}%` }}
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          isBest ? 'bg-cyan-400/85' : 'bg-sky-500/65'
                         }`}
-                      >
-                        {meta.starvationRisk}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-slate-300">
-                      {res.serviceOrder.length > 0
-                        ? res.serviceOrder.join(' -> ')
-                        : '—'}
-                    </td>
-                    <td className="px-3 py-2.5 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenInLab(res.algorithm)}
-                        className="rounded border border-slate-700 bg-[#070d19] px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:border-cyan-500/50 hover:text-cyan-200"
-                      >
-                        Inspect
-                      </button>
-                    </td>
-                  </tr>
+                      />
+                    </div>
+                  </div>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Performance Observations */}
-      <div className="rounded-xl border border-slate-800/90 bg-[#0b1220] p-4 space-y-3">
-        <div className="flex items-center gap-2">
-          <Lightbulb className="h-4 w-4 text-amber-400" />
-          <h2 className="text-sm font-semibold text-slate-100">
-            Performance Observations
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {observations.map((obs) => (
-            <div
-              key={obs.title}
-              className="rounded-lg border border-slate-800/80 bg-[#070d19] p-3.5"
-            >
-              <div className="text-xs font-semibold text-cyan-200">
-                {obs.title}
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                {obs.body}
-              </p>
             </div>
-          ))}
+          </div>
+
+          {/* Completion Sequence & Metrics Table */}
+          <div className="space-y-3 border-t border-slate-800/80 pt-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-slate-100">
+                Request Completion Sequences & Detailed Metrics
+              </h3>
+              <span className="text-xs text-slate-400">
+                Click Inspect to trace in Algorithm Lab
+              </span>
+            </div>
+
+            <div className="overflow-x-auto rounded-lg border border-slate-800">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#070d19] font-mono text-[11px] text-slate-400">
+                  <tr>
+                    <th className="px-3 py-2.5">Algorithm</th>
+                    <th className="px-3 py-2.5">Total Movement</th>
+                    <th className="px-3 py-2.5">Avg Seek</th>
+                    <th className="px-3 py-2.5">Max Jump</th>
+                    <th className="px-3 py-2.5">Starvation</th>
+                    <th className="px-3 py-2.5">Completion Sequence</th>
+                    <th className="px-3 py-2.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70">
+                  {comparisonResults.map((res) => {
+                    const meta = ALGORITHM_METADATA[res.algorithm];
+                    const isBest = res.algorithm === best?.algorithm;
+                    return (
+                      <tr
+                        key={res.algorithm}
+                        className="hover:bg-slate-900/50 transition-colors"
+                      >
+                        <td className="px-3 py-2.5 font-mono font-semibold text-slate-100">
+                          <span className="inline-flex items-center gap-1.5">
+                            {res.algorithm}
+                            {isBest && (
+                              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                            )}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-cyan-300">
+                          {res.totalHeadMovement}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-slate-200">
+                          {res.averageSeekDistance}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-slate-300">
+                          {res.maxSingleSeek}
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <span
+                            className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                              meta.starvationRisk === 'Possible'
+                                ? 'bg-amber-500/15 text-amber-300'
+                                : 'bg-emerald-500/15 text-emerald-300'
+                            }`}
+                          >
+                            {meta.starvationRisk}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-slate-300">
+                          {res.serviceOrder.length > 0
+                            ? res.serviceOrder.join(' -> ')
+                            : '—'}
+                        </td>
+                        <td className="px-3 py-2.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenInLab(res.algorithm)}
+                            className="rounded border border-slate-700 bg-[#070d19] px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:border-cyan-500/50 hover:text-cyan-200"
+                          >
+                            Inspect
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Performance Observations */}
+          <div className="space-y-3 border-t border-slate-800/80 pt-4">
+            <div className="flex items-center gap-2">
+              <Lightbulb className="h-4 w-4 text-amber-400" />
+              <h3 className="text-sm font-semibold text-slate-100">
+                Performance Observations
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {observations.map((obs) => (
+                <div
+                  key={obs.title}
+                  className="rounded-lg border border-slate-800/80 bg-[#070d19] p-3.5"
+                >
+                  <div className="text-xs font-semibold text-cyan-200">
+                    {obs.title}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                    {obs.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
+      </Collapsible>
     </div>
   );
 };

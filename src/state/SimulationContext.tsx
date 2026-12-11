@@ -19,6 +19,7 @@ import { compareAllAlgorithms, runScheduleAlgorithm } from '../engine/scheduler'
 import {
   AccessOperation,
   AlgorithmId,
+  DetailLevel,
   DiskRequest,
   ExecutionLogEntry,
   ExtractedRecordEvent,
@@ -35,6 +36,8 @@ import {
 interface SimulationContextValue {
   activeSection: NavSection;
   setActiveSection: (section: NavSection) => void;
+  detailLevel: DetailLevel;
+  setDetailLevel: (level: DetailLevel) => void;
   config: SimulationConfig;
   updateConfig: (patch: Partial<SimulationConfig>) => void;
   scheduleResult: ScheduleResult;
@@ -113,6 +116,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
+  const [detailLevel, setDetailLevel] = useState<DetailLevel>('simple');
   const [diskStorage, setDiskStorage] = useState<StoredDiskBlock[]>(
     createInitialStorage
   );
@@ -686,6 +690,8 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({
   const value: SimulationContextValue = {
     activeSection,
     setActiveSection,
+    detailLevel,
+    setDetailLevel,
     config,
     updateConfig,
     scheduleResult,

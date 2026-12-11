@@ -4,6 +4,8 @@ export type NavSection =
   | 'algorithms'
   | 'performance';
 
+export type DetailLevel = 'simple' | 'advanced';
+
 export type AlgorithmId =
   | 'FCFS'
   | 'SSTF'

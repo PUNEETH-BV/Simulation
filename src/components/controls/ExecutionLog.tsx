@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Terminal } from 'lucide-react';
 import { useSimulation } from '../../state/SimulationContext';
 import { ExecutionLogEntry } from '../../types/disk';
+import { Collapsible } from '../ui/Collapsible';
 
 const LEVEL_STYLES: Record<ExecutionLogEntry['level'], string> = {
   info: 'bg-sky-400',
@@ -12,28 +13,32 @@ const LEVEL_STYLES: Record<ExecutionLogEntry['level'], string> = {
 };
 
 export const ExecutionLog: React.FC = () => {
-  const { logs } = useSimulation();
+  const { logs, detailLevel } = useSimulation();
   const endRef = useRef<HTMLDivElement | null>(null);
+  const lastEvent = logs[logs.length - 1];
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [logs.length]);
 
   return (
-    <div className="flex flex-col rounded-xl border border-slate-800/90 bg-[#0b1220] p-4">
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
-        <div className="flex items-center gap-2">
-          <Terminal className="h-4 w-4 text-cyan-400" />
-          <h2 className="text-sm font-semibold tracking-tight text-slate-100">
-            Execution Log
-          </h2>
-        </div>
+    <Collapsible
+      title="Execution Log"
+      subtitle={
+        lastEvent
+          ? `${lastEvent.timestamp} · ${lastEvent.message}`
+          : 'No events yet'
+      }
+      icon={<Terminal className="h-4 w-4" />}
+      badge={
         <span className="font-mono text-[11px] text-slate-500">
-          {logs.length} events
+          {logs.length}
         </span>
-      </div>
-
-      <div className="mt-2.5 max-h-56 space-y-2 overflow-y-auto pr-1">
+      }
+      defaultOpen={detailLevel === 'advanced'}
+      syncKey={detailLevel}
+    >
+      <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
         {logs.map((entry) => (
           <div
             key={entry.id}
@@ -57,6 +62,6 @@ export const ExecutionLog: React.FC = () => {
         ))}
         <div ref={endRef} />
       </div>
-    </div>
+    </Collapsible>
   );
 };
